@@ -1,43 +1,303 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Mundoo Adam Halym</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <title>Online Chess</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:dark; --bg:#0b1020; --panel:#151d30; --panel2:#1b263b; --line:#2b3850; --muted:#91a0b8; --text:#f3f6fc; --accent:#9bd66d; --accent2:#78b84d; --light:#e9e2d0; --dark:#78916d; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 50% -15%,#25334d 0,transparent 55%),var(--bg); color:var(--text); font-family:"DM Sans",sans-serif; }
+    button,input { font:inherit }
+    .wrap { width:min(1120px,94vw); margin:0 auto; padding:30px 0 48px }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px }
+    .brand { display:flex; align-items:center; gap:12px }
+    .logo { width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:var(--accent);color:#172313;font-size:27px }
+    h1 { font:700 25px "Space Grotesk",sans-serif; margin:0; letter-spacing:-.8px }
+    .sub { color:var(--muted);font-size:13px;margin-top:3px }
+    .pill { border:1px solid var(--line);color:var(--muted);padding:8px 12px;border-radius:30px;font-size:12px }
+    .layout { display:grid;grid-template-columns:minmax(0,680px) minmax(270px,1fr);gap:22px;align-items:start }
+    .panel { background:rgba(21,29,48,.94);border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:0 16px 50px #0003 }
+    .board-panel { padding:18px }
+    .playerbar { display:flex;align-items:center;justify-content:space-between;padding:5px 3px 12px;gap:10px }
+    .player { display:flex;align-items:center;gap:10px;min-width:0 }
+    .avatar { width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#26344b;font-size:18px;flex:none }
+    .player-name {font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .player-meta {font-size:11px;color:var(--muted);margin-top:2px}
+    .turn-dot {width:9px;height:9px;border-radius:50%;background:#56647b;display:inline-block;margin-right:5px}
+    .turn-dot.active {background:var(--accent);box-shadow:0 0 12px #9bd66d88}
+    .board { display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;overflow:hidden;border-radius:8px;border:1px solid #ffffff1c;user-select:none; }
+    .square { position:relative;display:grid;place-items:center;aspect-ratio:1;cursor:pointer;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(25px,5.7vw,58px);line-height:1; }
+    .square.light { background:var(--light) }.square.dark { background:var(--dark) }
+    .square.selected { background:#c4d96b!important }
+    .square.last { box-shadow:inset 0 0 0 4px #e5d85c99 }
+    .piece.white { color:#fffdf5;text-shadow:1px 2px 2px #202020,-1px -1px 1px #333 }
+    .piece.black { color:#20242a;text-shadow:0 1px 1px #fff8 }
+    .dot { position:absolute;width:25%;height:25%;border-radius:50%;background:#233b2c66 }
+    .capture { position:absolute;inset:3px;border:4px solid #233b2c66;border-radius:50%; }
+    .coord {position:absolute;font:700 10px "DM Sans";opacity:.8;left:5px;top:4px;color:#253027}
+    .coord.file {left:auto;top:auto;right:5px;bottom:3px}
+    .below-board {display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;padding:12px 2px 0}
+    .side {display:flex;flex-direction:column;gap:15px}
+    .section-title {font:700 15px "Space Grotesk";margin:0 0 14px}
+    .muted {color:var(--muted);font-size:13px;line-height:1.55}
+    .field {display:flex;gap:8px;margin-top:12px}
+    input {min-width:0;width:100%;background:#0d1526;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);outline:none}
+    input:focus {border-color:var(--accent)}
+    button {border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;transition:.15s}
+    button:disabled {opacity:.45;cursor:not-allowed}
+    .primary {background:var(--accent);color:#182313}.primary:hover:not(:disabled){background:#b0e687;transform:translateY(-1px)}
+    .secondary {background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+    .secondary:hover:not(:disabled){border-color:#71839e}
+    .wide {width:100%;margin-top:9px}
+    .room-code {font:700 25px "Space Grotesk";letter-spacing:5px;color:var(--accent);margin:7px 0}
+    .status {background:#0d1526;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:13px;line-height:1.5}
+    .status strong {display:block;margin-bottom:3px}
+    .moves {max-height:190px;overflow:auto;font:13px ui-monospace,monospace;color:#d8e0ed}
+    .move-row {display:grid;grid-template-columns:30px 1fr 1fr;gap:8px;padding:6px 4px;border-bottom:1px solid #ffffff0b}
+    .move-row span:first-child {color:var(--muted)}
+    .empty {color:var(--muted);font-size:12px;padding:6px 0}
+    .notice {font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}
+    .hidden {display:none!important}
+    .error {color:#ff9c9c;font-size:12px;line-height:1.5;margin-top:10px}
+    .success {color:var(--accent)}
+    .modal {position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:20px;z-index:5}
+    .modal-card {background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(340px,100%);text-align:center}
+    .choices {display:flex;justify-content:center;gap:10px;margin-top:15px}
+    .choice {font-size:32px;padding:12px 18px;background:var(--panel2);border:1px solid var(--line)}
+    footer {text-align:center;color:#687891;font-size:11px;margin-top:25px}
+    @media(max-width:850px){.layout{grid-template-columns:1fr;max-width:680px;margin:auto}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}}
+    @media(max-width:520px){.wrap{width:94vw;padding-top:18px}.pill{display:none}.panel{padding:13px}.board-panel{padding:10px}.side{display:flex}.square{font-size:clamp(25px,9vw,48px)}}
+  </style>
 </head>
 <body>
-    <header>
-        <nav aria-label="Main navigation">
-            <a href="#about">About</a>
-            <a href="#biography">Biography</a>
-            <a href="#connect">Connect</a>
-        </nav>
-    </header>
-    <main>
-        <img class="profile-image" src="adam3.jpeg" alt="Mundoo Adam Halym profile photo">
-        <h1>Mundoo Adam Halym</h1>
-        <section id="about" aria-labelledby="about-heading">
-            <h2 id="about-heading">About</h2>
-            <p>This is a biography of Mundoo Adam Halym.</p>
-            <p>Get to know Adam through his story, interests, and the experiences that have shaped his journey.</p>
-        </section>
-        <section id="biography" aria-labelledby="biography-heading">
-            <h2 id="biography-heading">A little more about Adam</h2>
-            <p>Every person's story is built from the people, places, and moments that matter to them. This page is a place to share Adam's journey and celebrate the milestones along the way.</p>
-            <p>Explore the links below to connect and follow along.</p>
-        </section>
-        <p>-written by Alvi</p>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">♞</div><div><h1>Online Chess</h1><div class="sub">Play chess with someone, anywhere.</div></div></div>
+    <div class="pill" id="connection">● Connecting…</div>
+  </header>
 
-        <nav id="connect" aria-label="Social media links">
-            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"><br><img src="instagrampng.png" alt="Instagram" width="48" height="48"></a>
-            <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"><br><img src="facebookpng.png" alt="Facebook" width="48" height="48"></a>
-            <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer"><br><img src="linkedinpng.png" alt="LinkedIn" width="48" height="48"></a>
-            <a href="https://x.com/" target="_blank" rel="noopener noreferrer"><br><img src="twitterpng.png" alt="X" width="48" height="48"></a>
-        </nav>
-    </main>
-    <footer>
-        <p>&copy; 2025 Mundoo Adam Halym. Written by Alvi.</p>
-    </footer>
+  <main class="layout">
+    <section class="panel board-panel">
+      <div class="playerbar">
+        <div class="player"><div class="avatar">♚</div><div><div class="player-name" id="black-name">Waiting for opponent</div><div class="player-meta"><span class="turn-dot" id="black-dot"></span>Black</div></div></div>
+        <div class="player-meta" id="black-captured"></div>
+      </div>
+      <div id="board" class="board" aria-label="Chess board"></div>
+      <div class="playerbar" style="padding:12px 3px 3px">
+        <div class="player"><div class="avatar">♔</div><div><div class="player-name" id="white-name">You</div><div class="player-meta"><span class="turn-dot" id="white-dot"></span>White</div></div></div>
+        <div class="player-meta" id="white-captured"></div>
+      </div>
+      <div class="below-board"><span id="turn-label">Create or join a room to start.</span><span id="your-color">Spectating</span></div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" id="lobby">
+        <h2 class="section-title">Play online</h2>
+        <p class="muted">Create a room and share its code with a friend, or join a room they created.</p>
+        <button class="primary wide" id="create-btn">＋ Create a room</button>
+        <div style="text-align:center;color:var(--muted);font-size:11px;margin:13px 0">OR JOIN A ROOM</div>
+        <div class="field"><input id="room-input" maxlength="6" placeholder="Enter room code" autocomplete="off"><button class="secondary" id="join-btn">Join</button></div>
+        <div id="lobby-error" class="error"></div>
+      </section>
+
+      <section class="panel hidden" id="room-panel">
+        <h2 class="section-title">Your room</h2>
+        <div class="muted">Share this code with your opponent:</div>
+        <div class="room-code" id="room-code">------</div>
+        <button class="secondary wide" id="copy-btn">Copy invite link</button>
+        <div class="status" style="margin-top:13px" id="room-status"><strong>Waiting for opponent</strong>Send the room code to a friend.</div>
+        <button class="secondary wide" id="leave-btn">Leave room</button>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Game status</h2>
+        <div class="status" id="game-status"><strong>Not in a game</strong>Create or join a room to play.</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="secondary" style="flex:1" id="flip-btn">Flip board</button>
+          <button class="secondary" style="flex:1" id="resign-btn" disabled>Resign</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Move history</h2>
+        <div id="moves" class="moves"><div class="empty">Moves will appear here.</div></div>
+      </section>
+    </aside>
+  </main>
+  <footer>Online Chess · Powered by Supabase Realtime</footer>
+</div>
+
+<div class="modal hidden" id="promotion-modal">
+  <div class="modal-card"><h2 class="section-title">Promote your pawn</h2><p class="muted">Choose a piece.</p><div class="choices" id="promotion-choices"></div></div>
+</div>
+
+<!-- Supabase and chess rules libraries -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+/*
+  SUPABASE SETUP:
+  1. Create a project at https://supabase.com/dashboard
+  2. In Authentication > Providers, enable Anonymous sign-ins.
+  3. Run the SQL setup script provided with this page in SQL Editor.
+  4. Paste your Project URL and anon/public key below.
+*/
+const SUPABASE_URL = "https://kdgmercslqrqjekkoqhu.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_-IAZpKWwEBtepIBooEQ4pw_5QS8X4aO";
+
+const $ = id => document.getElementById(id);
+const glyphs = { w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"}, b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"} };
+let client=null, uid=null, roomCode=null, roomChannel=null, roomData=null, game=null;
+let myColor=null, selected=null, legalTargets=[], flipped=false, pendingPromotion=null;
+const configured = !SUPABASE_URL.includes("YOUR_PROJECT_ID") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
+
+function setConnection(text, good=false){$("connection").textContent="● "+text;$("connection").style.color=good?"var(--accent)":"var(--muted)"}
+function showError(id,msg){$(id).textContent=msg}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+async function initSupabase(){
+  if(!configured){setConnection("Supabase setup required");showError("lobby-error","Add your Supabase URL and anon key in the HTML file to enable online play.");return}
+  try{
+    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    let {data:{session}}=await client.auth.getSession();
+    if(!session){const result=await client.auth.signInAnonymously();if(result.error)throw result.error;session=result.data.session}
+    uid=session.user.id;setConnection("Online",true);
+    const code=new URLSearchParams(location.search).get("room");
+    if(code){$("room-input").value=code.toUpperCase();await joinRoom(code.toUpperCase())}
+  }catch(e){setConnection("Connection error");showError("lobby-error",e.message||"Could not connect to Supabase.")}
+}
+
+function randomCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+async function createRoom(){
+  if(!client||!uid)return showError("lobby-error","Supabase is not configured yet.");
+  $("create-btn").disabled=true;showError("lobby-error","");
+  try{
+    let created=null;
+    for(let i=0;i<8;i++){
+      const code=randomCode();
+      const {data,error}=await client.from("rooms").insert({id:code,white_id:uid,black_id:null,fen:"start",turn:"w",status:"waiting",moves:[]}).select().single();
+      if(!error){created=data;break}
+      if(error.code!=="23505")throw error;
+    }
+    if(!created)throw Error("Couldn't generate a room code. Please try again.");
+    await enterRoom(created.id);
+  }catch(e){showError("lobby-error",e.message||"Could not create room.")}
+  $("create-btn").disabled=false;
+}
+async function joinRoom(code){
+  if(!client||!uid)return showError("lobby-error","Supabase is not configured yet.");
+  code=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length!==6)return showError("lobby-error","Room codes have 6 characters.");
+  showError("lobby-error","");
+  try{
+    const {data,error}=await client.rpc("join_chess_room",{room_code:code});
+    if(error)throw error;
+    if(!data)throw Error("That room doesn't exist or is already full.");
+    await enterRoom(code);
+  }catch(e){showError("lobby-error",e.message||"Couldn't join that room.")}
+}
+async function enterRoom(code){
+  if(roomChannel){await client.removeChannel(roomChannel);roomChannel=null}
+  roomCode=code;selected=null;legalTargets=[];
+  $("lobby").classList.add("hidden");$("room-panel").classList.remove("hidden");
+  $("room-code").textContent=code;
+  $("room-status").innerHTML="<strong>Connecting…</strong>Loading game.";
+  // Subscribe to changes for this room. The initial SELECT also loads the current position.
+  roomChannel=client.channel("chess-room-"+code)
+    .on("postgres_changes",{event:"*",schema:"public",table:"rooms",filter:"id=eq."+code},payload=>{
+      if(payload.new)applyRoomSnapshot(payload.new);
+      else if(payload.eventType==="DELETE")leaveRoom(false);
+    }).subscribe();
+  const {data,error}=await client.from("rooms").select("*").eq("id",code).single();
+  if(error)throw error;
+  applyRoomSnapshot(data);
+  history.replaceState(null,"",location.pathname+"?room="+code);
+}
+function applyRoomSnapshot(data){
+  roomData=data;myColor=data.white_id===uid?"w":data.black_id===uid?"b":null;
+  try{game=new Chess(data.fen==="start"?undefined:data.fen)}catch(e){showError("lobby-error","This room has an invalid chess position.");return}
+  render();
+}
+async function leaveRoom(updateUrl=true){
+  if(roomChannel&&client){await client.removeChannel(roomChannel);roomChannel=null}
+  roomCode=null;roomData=null;game=null;myColor=null;selected=null;legalTargets=[];
+  $("lobby").classList.remove("hidden");$("room-panel").classList.add("hidden");
+  if(updateUrl)history.replaceState(null,"",location.pathname);
+  render();
+}
+async function submitMove(from,to,promotion){
+  if(!game||!roomData||!myColor||game.turn()!==myColor||roomData.status!=="playing")return;
+  const move=game.move({from,to,promotion:promotion||"q"});
+  if(!move)return;
+  selected=null;legalTargets=[];
+  const finished=game.game_over();
+  const update={fen:game.fen(),turn:game.turn(),moves:game.history(),status:finished?"finished":"playing",result:finished?gameResult(game):null};
+  const {error}=await client.from("rooms").update(update).eq("id",roomCode);
+  if(error){showError("lobby-error","Move was not saved: "+error.message);const {data}=await client.from("rooms").select("*").eq("id",roomCode).single();if(data)applyRoomSnapshot(data)}
+}
+function gameResult(g){if(g.in_checkmate())return (g.turn()==="w"?"Black":"White")+" wins by checkmate";if(g.in_stalemate())return "Draw by stalemate";if(g.in_draw())return "Draw";return "Game over"}
+function clickSquare(square){
+  if(!game||!roomData||!myColor||roomData.status!=="playing"||game.turn()!==myColor)return;
+  const piece=game.get(square);
+  if(selected){
+    const moves=game.moves({square:selected,verbose:true}).filter(m=>m.to===square);
+    if(moves.length){if(moves.some(m=>m.flags.includes("p"))){showPromotion(selected,square);return}submitMove(selected,square);return}
+  }
+  if(piece&&piece.color===myColor){selected=square;legalTargets=game.moves({square,verbose:true}).map(m=>m.to)}
+  else{selected=null;legalTargets=[]}
+  renderBoard();
+}
+function showPromotion(from,to){
+  pendingPromotion={from,to};
+  $("promotion-choices").innerHTML=["q","r","b","n"].map(p=>`<button class="choice" data-piece="${p}">${glyphs[myColor][p]}</button>`).join("");
+  $("promotion-modal").classList.remove("hidden");
+  $("promotion-choices").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("promotion-modal").classList.add("hidden");submitMove(from,to,b.dataset.piece);pendingPromotion=null});
+}
+function renderBoard(){
+  const board=$("board");if(!game){board.innerHTML="";return}
+  const rows=flipped?["1","2","3","4","5","6","7","8"]:["8","7","6","5","4","3","2","1"];
+  const files=flipped?["h","g","f","e","d","c","b","a"]:["a","b","c","d","e","f","g","h"];
+  const history=game.history({verbose:true}),last=history[history.length-1];let html="";
+  rows.forEach((rank,ri)=>files.forEach((file,fi)=>{
+    const sq=file+rank,p=game.get(sq),light=((ri+fi)%2===0),isSelected=selected===sq,lastSq=last&&(last.from===sq||last.to===sq),target=legalTargets.includes(sq);
+    html+=`<div class="square ${light?"light":"dark"} ${isSelected?"selected":""} ${lastSq?"last":""}" data-square="${sq}">${fi===0?`<span class="coord">${rank}</span>`:""}${ri===7?`<span class="coord file">${file}</span>`:""}${target?(p?'<span class="capture"></span>':'<span class="dot"></span>'):""}${p?`<span class="piece ${p.color==="w"?"white":"black"}">${glyphs[p.color][p.type]}</span>`:""}</div>`;
+  }));
+  board.innerHTML=html;board.querySelectorAll(".square").forEach(el=>el.addEventListener("click",()=>clickSquare(el.dataset.square)));
+}
+function render(){
+  if(!game||!roomData){renderBoard();return}renderBoard();
+  const w=roomData.white_id,b=roomData.black_id;
+  $("white-name").textContent=w===uid?"You (White)":w?"White player":"Waiting for White";
+  $("black-name").textContent=b===uid?"You (Black)":b?"Black player":"Waiting for opponent";
+  $("white-dot").classList.toggle("active",game.turn()==="w"&&roomData.status==="playing");
+  $("black-dot").classList.toggle("active",game.turn()==="b"&&roomData.status==="playing");
+  $("your-color").textContent=myColor?("You are "+(myColor==="w"?"White":"Black")):"Spectating";
+  const waiting=roomData.status==="waiting";
+  $("room-status").innerHTML=waiting?"<strong>Waiting for opponent</strong>Your friend can join using the room code.":"<strong class='success'>"+(roomData.status==="playing"?"Opponent connected":"Game finished")+"</strong>"+(myColor?"You are playing as "+(myColor==="w"?"White":"Black")+".":"You are watching this game.");
+  let status;
+  if(waiting)status="Waiting for another player to join.";
+  else if(roomData.status==="finished")status=roomData.result||"Game finished.";
+  else if(game.in_checkmate()||game.in_stalemate()||game.in_draw())status=gameResult(game);
+  else status=(game.turn()==="w"?"White":"Black")+" to move"+(game.in_check()?" — check!":"")+(game.turn()===myColor?" · Your turn":" · Opponent's turn");
+  $("game-status").innerHTML="<strong>"+escapeHtml(status)+"</strong>";$("turn-label").textContent=status;
+  $("resign-btn").disabled=!myColor||roomData.status!=="playing";
+  const hist=game.history();
+  if(!hist.length)$("moves").innerHTML='<div class="empty">No moves yet.</div>';
+  else{let out="";for(let i=0;i<hist.length;i+=2)out+=`<div class="move-row"><span>${i/2+1}.</span><span>${escapeHtml(hist[i]||"")}</span><span>${escapeHtml(hist[i+1]||"")}</span></div>`;$("moves").innerHTML=out;$("moves").scrollTop=$("moves").scrollHeight}
+}
+$("create-btn").onclick=createRoom;
+$("join-btn").onclick=()=>joinRoom($("room-input").value);
+$("room-input").addEventListener("keydown",e=>{if(e.key==="Enter")joinRoom($("room-input").value)});
+$("copy-btn").onclick=async()=>{const url=location.origin+location.pathname+"?room="+roomCode;try{await navigator.clipboard.writeText(url);$("copy-btn").textContent="Copied!";setTimeout(()=>$("copy-btn").textContent="Copy invite link",1600)}catch(e){prompt("Copy this invite link:",url)}};
+$("leave-btn").onclick=()=>leaveRoom();
+$("flip-btn").onclick=()=>{flipped=!flipped;renderBoard()};
+$("resign-btn").onclick=async()=>{if(!roomCode||!myColor)return;if(confirm("Are you sure you want to resign?")){const {error}=await client.rpc("resign_chess_room",{room_code:roomCode});if(error)showError("lobby-error",error.message)}};
+initSupabase();
+</script>
 </body>
 </html>
